@@ -1,0 +1,36 @@
+# Private runs, user templates and machine-local configuration
+.data/
+.moxu/
+*.local
+.env
+.env.*
+.sample-name
+precision/
+scans/
+uploads/
+output/
+jobs/
+*.rar
+*.zip
+!assets/demo.zip
+*.pdf
+!assets/demo.pdf
+*.npz
+*.png
+*.jpg
+*.jpeg
+!docs/*.png
+!docs/media/*.png
+# Local environments and builds
+.venv/
+.deps
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+Thumbs.db
+build/
+dist/
+*.spec
+*.log

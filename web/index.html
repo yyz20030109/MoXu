@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f8fa" />
+    <title>墨序 · 答题卡工作台</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/editor.css" />
+    <script defer src="/app.js"></script>
+    <script defer src="/editor.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell top">
+        <a href="/" class="brand"
+          ><img src="/logo.svg" alt="" width="35" height="35" />墨序<span class="version"
+            >v0.2.0</span
+          ></a
+        >
+        <nav>
+          <button id="home" class="on" data-action="home"><i data-icon="grid"></i>工作台</button>
+          <button id="library" data-action="library"><i data-icon="crop"></i>模板工坊</button>
+          <button id="history" data-action="history"><i data-icon="history"></i>任务记录</button>
+        </nav>
+        <div class="right">
+          <span class="local"><i data-icon="shield"></i>仅本机处理</span
+          ><button data-action="help"><i data-icon="help"></i>使用帮助</button>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <div id="desk">
+        <div class="intro">
+          <div>
+            <h1>答题卡工作台</h1>
+            <div class="description">自动配对双面试卷，按模板重排笔迹，生成独立 PDF。</div>
+          </div>
+          <div class="steps" id="steps"></div>
+        </div>
+        <div class="layout">
+          <section class="panel controls" id="controls" aria-label="试卷处理"></section>
+          <section class="panel viewer" id="viewer" aria-label="文档预览">
+            <div class="bar">
+              <h2>实时预览</h2>
+              <span id="mode" class="badge">空白模板</span
+              ><button class="link" hidden id="swapView" data-action="toggleBlank">查看空白</button>
+              <div class="tools">
+                <button data-action="minus" title="缩小" aria-label="缩小">
+                  <i data-icon="minus"></i></button
+                ><button data-action="fit" id="zoom" title="适应页面">100%</button
+                ><button data-action="plus" title="放大" aria-label="放大">
+                  <i data-icon="plus"></i></button
+                ><b></b
+                ><button data-action="fit" title="适应页面" aria-label="适应页面">
+                  <i data-icon="fit"></i>
+                </button>
+                <button data-action="full" id="full" title="全屏预览" aria-label="全屏预览">
+                  <i data-icon="expand"></i>
+                </button>
+              </div>
+            </div>
+            <div class="viewbody">
+              <div class="rail" id="rail" aria-label="页面缩略图"></div>
+              <div class="stage" id="stage">
+                <div class="paperwrap" id="paperwrap">
+                  <img id="paper" alt="第 1 页" draggable="false" />
+                </div>
+                <div class="pagebar">
+                  <button data-action="prev" aria-label="上一页" title="上一页">
+                    <i data-icon="left"></i>
+                  </button>
+                  <span id="number">1 <em>/</em> 8</span>
+                  <button data-action="next" aria-label="下一页" title="下一页">
+                    <i data-icon="right"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <section id="workshop" hidden></section>
+      <section id="records" hidden></section>
+    </main>
+    <input hidden type="file" accept=".rar,.zip,.jpg,.jpeg,.png" multiple id="files" />
+
+    <dialog id="dialog"></dialog>
+    <div id="notice" role="status" hidden></div>
+    <noscript>请开启浏览器的 JavaScript 功能后使用工作台。</noscript>
+  </body>
+</html>
