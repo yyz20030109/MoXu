@@ -5,6 +5,7 @@ import http.client
 import json
 import os
 import runpy
+import socket
 import subprocess
 import sys
 import webbrowser
@@ -20,6 +21,17 @@ VERSION = "0.2.0"
 
 def reuse(port, open_browser):
     """Open only after a direct, non-redirecting health check on loopback."""
+    if os.name == "nt":
+        # On Windows, connecting to a closed port can take longer than the
+        # HTTP timeout. Check availability first without reusing an occupied port.
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+                probe.bind(("127.0.0.1", port))
+            except OSError:
+                pass  # The existing service still needs the health check below.
+            else:
+                return False
     conn = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
     try:
         conn.request("GET", "/health")

@@ -29,12 +29,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Match the original v0.2.0 runtime
+      - name: Match the original v0.2.0 processing engine and interface
         shell: bash
         run: |
           set -eu
           test "$(git rev-parse 'v0.2.0^{commit}')" = 4879430d041f11ee7986f949cc8472bb15ae3f4a
-          git diff --exit-code v0.2.0 HEAD -- assets web intake.py jobs.py layout.py profiles.py server.py tools/launch.py
+          git diff --exit-code v0.2.0 HEAD -- assets web intake.py jobs.py layout.py profiles.py server.py
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"

@@ -173,6 +173,14 @@ def run(command):
             try:
                 smoke = Smoke(process, port)
                 smoke.ready(store)
+                # A second launch must recognize the existing MoXu service and exit.
+                again = subprocess.run(
+                    [*command, "--no-open", "--offline"], cwd=root, env=env,
+                    capture_output=True, timeout=20,
+                )
+                check(again.returncode == 0 and b"Already running" in again.stdout,
+                      f"Second launch failed: {again.stdout!r} {again.stderr!r}")
+                print("Second launch reused the running server", flush=True)
                 smoke.exercise()
             except BaseException:
                 log.seek(max(0, log.seek(0, os.SEEK_END) - 12000))
