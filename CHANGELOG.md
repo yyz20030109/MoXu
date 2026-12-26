@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 · 首个公开源码候选版本
+## 0.2.0 Beta · 首个公开测试版
 
 - 新增模板工坊，支持 1–12 页目标 PDF、99 个区域、可选学号栏、导入导出配置及编辑副本。
 - 新增三份可复现的虚构样卷，覆盖正常作答、空题和贴边笔迹。
@@ -11,4 +11,4 @@
 
 ### English
 
-First open-source candidate. Adds a visual mapping editor, reusable JSON profiles, synthetic demo, per-answer review, persistent jobs, paired archive ingestion, three source launchers and local Apple Silicon packaging. The interface is currently in Chinese. Use consistently aligned scans and review the output before delivery.
+First public beta. Adds a visual mapping editor, reusable JSON profiles, synthetic demo, per-answer review, persistent jobs, paired archive ingestion, three source launchers and local Apple Silicon packaging. The interface is currently in Chinese. Use consistently aligned scans and review the output before delivery.

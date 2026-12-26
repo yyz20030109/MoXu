@@ -14,7 +14,10 @@
 
 ## 快速试用
 
-Apple 芯片 Mac 离线包用户可直接解压并双击 `启动墨序.command`。使用源码时先安装 **64 位 Python 3.12**，首次启动需要网络安装项目依赖。
+从 [v0.2.0 Beta 下载页](https://github.com/yyz20030109/MoXu/releases/tag/v0.2.0) 选择适合自己的版本。
+
+- **Apple 芯片 Mac，macOS 15 及以上**　下载 `MoXu-0.2.0-macOS-arm64.zip`，解压后双击 `启动墨序.command`。该离线包尚未通过 Apple 公证，详见[安装说明](docs/INSTALL.md)。
+- **使用源码**　下载 `MoXu-0.2.0-source.zip` 并完整解压。先安装 **64 位 Python 3.12**，首次启动需要网络安装项目依赖。
 
 | 系统 | 源码启动 |
 | --- | --- |

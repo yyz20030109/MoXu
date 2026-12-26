@@ -46,15 +46,17 @@ def reuse(port, open_browser):
 
 
 def check_imports():
-    import cv2
-    import numpy
+    if not FROZEN:
+        # Only the source distribution includes the optional legacy adapter.
+        import cv2  # noqa: F401
+        import numpy  # noqa: F401
+        from reportlab.graphics.barcode import code128  # noqa: F401
     import pypdf
     import pypdfium2
     from PIL import Image
-    from reportlab.graphics.barcode import code128
     from reportlab.pdfgen.canvas import Canvas
 
-    return cv2, numpy, pypdf, pypdfium2, Image, Canvas, code128
+    return pypdf, pypdfium2, Image, Canvas
 
 
 def setup(offline):

@@ -1,4 +1,4 @@
-"""Build a local Apple Silicon ZIP from a clean CPython venv and explicit inputs.
+"""Build a public Apple Silicon ZIP from a clean CPython venv and explicit inputs.
 
 Nothing is uploaded. No user directory, project environment or private template
 is copied. Only the public demo and browser assets enter the frozen program.
@@ -22,7 +22,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "0.2.0"
 LABEL = f"MoXu-{VERSION}-macOS-arm64"
-MODULES = ("cards", "fills", "intake", "jobs", "layout", "profiles", "regions", "server")
+MODULES = ("intake", "jobs", "layout", "profiles", "server")
+PUBLIC_WHEELS = {"pillow", "pypdf", "pypdfium2", "reportlab", "charset-normalizer"}
+EXCLUDE = (
+    "cards", "fills", "regions", "cv2", "numpy", "ffmpeg", "av", "imageio",
+    "readline", "tkinter", "idlelib", "test", "ensurepip", "venv", "pip", "setuptools",
+    "reportlab.graphics.barcode", "PIL.AvifImagePlugin", "PIL._avif",
+    "PIL.WebPImagePlugin", "PIL._webp",
+)
 ASSETS = ("demo.pdf", "demo.json", "demo.zip")
 WEB = ("app.css", "app.js", "editor.css", "editor.js", "folder.svg", "index.html", "logo.svg")
 SHELL = "启动墨序.command"
@@ -39,9 +46,14 @@ def runtime():
     for line in (ROOT / "requirements.txt").read_text("utf-8").splitlines():
         if line.strip() and not line.startswith("#"):
             name, pin = line.split("==")
+            if name.lower() not in PUBLIC_WHEELS:
+                continue
             if metadata.version(name) != pin:
                 raise SystemExit(f"Check build environment for {name}=={pin}")
             versions[name] = pin
+    missing = PUBLIC_WHEELS - {name.lower() for name in versions}
+    if missing:
+        raise SystemExit(f"Missing dependency pins: {sorted(missing)}")
     for name in ("PyInstaller", "packaging"):
         versions[name] = metadata.version(name)
     for name in list(versions)[1:]:
@@ -75,7 +87,7 @@ def stage_inputs(stage):
     return digests
 
 
-def licenses(folder, versions):
+def licenses(folder, versions, report):
     folder.mkdir()
     shutil.copyfile(Path(sysconfig.get_path("stdlib")) / "LICENSE.txt", folder / "CPython.txt")
     for name in list(versions)[1:]:
@@ -83,17 +95,11 @@ def licenses(folder, versions):
         sections = []
         for entry in sorted(d.files or []):
             path = Path(str(entry))
-            if ".." in path.parts or path.suffix.lower() not in (
-                "",
-                ".txt",
-                ".md",
-                ".apache",
-                ".bsd",
-            ):
+            if ".." in path.parts or path.parts[0:2] == ("reportlab", "fonts"):
                 continue
-            if not (
-                "licenses" in path.parts
-                or re.search("license|copying|notice|copyright", path.name, re.I)
+            # Preserve all wheel notices, including PDFium's .ijg and .md files.
+            if ".dist-info/licenses/" not in path.as_posix() and not re.match(
+                r"^(license|copying|notice|copyright)(\..*)?$", path.name, re.I
             ):
                 continue
             src = Path(d.locate_file(entry))
@@ -103,16 +109,81 @@ def licenses(folder, versions):
         if not sections:
             raise SystemExit(f"No license found for {name}")
         (folder / (name + ".txt")).write_bytes(b"".join(sections))
-    # CPython Homebrew wheels may link these native libraries.
-    for lib in ("openssl@3", "xz", "mpdecimal", "readline", "libffi", "zstd"):
+    sources = [
+        "MoXu 0.2.0 • Apple Silicon • macOS 15+",
+        "MoXu's own code and synthetic demo use the MIT terms in MoXu.txt.",
+        "The files beside this notice contain third-party authors' license terms.",
+        "No third-party Python packages are installed on the end user's system.",
+        "The application uses standard PDF Helvetica-Bold metrics. No ReportLab font files are included.",
+        "System libarchive is optional and is supplied by macOS.",
+        "",
+        f"CPython {versions['CPython']} • https://www.python.org/ftp/python/{versions['CPython']}/",
+        "https://formulae.brew.sh/formula/python@3.12",
+    ]
+    # Read only public wheel names and checksums, never export pip environment metadata.
+    installed = {}
+    if report:
+        for row in json.loads(report.read_text("utf-8"))["install"]:
+            info = row["metadata"]
+            installed[info["name"].lower(), info["version"]] = row["download_info"]
+    for name, version in list(versions.items())[1:]:
+        sources.append(f"\n{name} {version} • https://pypi.org/project/{name}/{version}/")
+        if report:
+            wheel = installed[name.lower(), version]
+            url = wheel["url"]
+            digest = wheel["archive_info"]["hashes"]["sha256"]
+            if not re.fullmatch(r"https://files\.pythonhosted\.org/packages/[\w./+-]+\.whl", url):
+                raise SystemExit(f"Unexpected distribution channel for {name}")
+            if not re.fullmatch(r"[a-f0-9]{64}", digest):
+                raise SystemExit(f"Missing wheel checksum for {name}")
+            sources.extend([url, "SHA-256 " + digest])
+    manifest = metadata.distribution("pypdfium2").locate_file("pypdfium2_raw/version.json")
+    pdfium = json.loads(Path(manifest).read_text("utf-8"))
+    sources.extend([
+        f"\nPDFium build {pdfium['build']} • https://pdfium.googlesource.com/pdfium/",
+        "PDFium and its dependency notices are in pypdfium2.txt.",
+        "PyInstaller supplies the bootloader. Its license includes a distribution exception.",
+    ])
+    # Only liblzma is used from XZ. The command-line programs are not packaged.
+    for lib, names in {
+        "openssl@3": ("LICENSE.txt",),
+        "xz": ("COPYING", "COPYING.0BSD"),
+        "mpdecimal": ("COPYRIGHT.txt",),
+    }.items():
         prefix = Path("/opt/homebrew/opt") / lib
-        texts = [
-            p
-            for p in sorted(prefix.glob("*"))
-            if p.is_file() and re.match("license|copying|copyright|notice", p.name, re.I)
-        ]
-        if texts:
-            (folder / (lib + ".txt")).write_bytes(b"\n".join(x.read_bytes() for x in texts))
+        texts = [(prefix / filename).read_bytes() for filename in names]
+        (folder / (lib + ".txt")).write_bytes(b"\n".join(texts))
+        sources.append(f"{lib} {prefix.resolve().name} • https://formulae.brew.sh/formula/{lib}")
+    (folder / "SOURCES.txt").write_text("\n".join(sources) + "\n", "utf-8")
+
+
+def audit_executable(exe, stage):
+    """Reject optional adapters, multimedia binaries and unexpected application data."""
+    from PyInstaller.archive.readers import CArchiveReader
+
+    archive = CArchiveReader(str(exe))
+    files = set(archive.toc)
+    modules = set(archive.open_embedded_archive("PYZ.pyz").toc)
+    forbidden = {
+        name for name in modules
+        if any(name == package or name.startswith(package + ".") for package in EXCLUDE)
+    }
+    pattern = re.compile(
+        r"(^|/)(cv2|opencv|numpy|ffmpeg|libav(codec|format|device|filter|util)|libsw(scale|resample)"
+        r"|libx26[45]|libxvid|libpostproc|libreadline|readline\.|reportlab/fonts/)", re.I
+    )
+    forbidden.update(n for n in files if pattern.search(n))
+    if forbidden or not set(MODULES) <= modules:
+        raise SystemExit(f"Unexpected frozen module selection: {sorted(forbidden)}")
+    expected = {"web/" + name for name in WEB} | {"assets/" + name for name in ASSETS}
+    embedded = {n for n in files if n.startswith(("web/", "assets/"))}
+    if embedded != expected or any(archive.extract(n) != (stage / n).read_bytes() for n in expected):
+        raise SystemExit("Unexpected frozen data files")
+    for n in files:
+        if n.endswith((".dylib", ".so")):
+            data = archive.extract(n)
+            if data and (b"--enable-gpl" in data or b"libavcodec." in data):
+                raise SystemExit(f"Multimedia library detected: {n}")
 
 
 def freeze(stage, work, bin_dir):
@@ -157,11 +228,7 @@ def freeze(stage, work, bin_dir):
         f"{stage / 'assets'}:assets",
         "--add-data",
         f"{stage / 'web'}:web",
-        "--collect-data",
-        "reportlab",
-        # Barcode widgets and font widths use runtime imports.
-        "--collect-submodules",
-        "reportlab.graphics.barcode",
+        # Standard PDF fonts need metrics modules, not bundled font files.
         "--collect-submodules",
         "reportlab.pdfbase",
         "--collect-data",
@@ -171,7 +238,7 @@ def freeze(stage, work, bin_dir):
     ]
     for name in MODULES:
         cmd.extend(["--hidden-import", name])
-    for name in ("tkinter", "idlelib", "test", "ensurepip", "venv", "pip", "setuptools"):
+    for name in EXCLUDE:
         cmd.extend(["--exclude-module", name])
     cmd.append(str(stage / "tools/launch.py"))
     subprocess.run(cmd, cwd=stage, env=env, check=True)
@@ -191,6 +258,7 @@ def freeze(stage, work, bin_dir):
         ):
             raise SystemExit("A private path was found in the frozen input list.")
     exe = bin_dir / "MoXu"
+    audit_executable(exe, stage)
     subprocess.run(["/usr/bin/codesign", "--verify", "--strict", str(exe)], check=True)
     subprocess.run([str(exe), "--offline", "--check"], env=env, cwd=work, check=True, timeout=90)
 
@@ -229,7 +297,8 @@ def package(base, target):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--work-dir", type=Path, default=ROOT.parent / "tmp/moxu/build")
+    parser.add_argument("--work-dir", type=Path, default=ROOT.parent / "tmp/moxu-public-build")
+    parser.add_argument("--pip-report", type=Path, help="pip install --report JSON for wheel provenance")
     parser.add_argument("--output", type=Path, help="destination ZIP file")
     parser.add_argument(
         "--preflight", action="store_true", help="validate environment and licenses only"
@@ -245,7 +314,7 @@ def main():
         work = Path(tmp)
         base = work / LABEL
         base.mkdir()
-        licenses(base / "licenses", versions)
+        licenses(base / "licenses", versions, args.pip_report)
         shutil.copyfile(source("LICENSE"), base / "licenses/MoXu.txt")
         if args.preflight:
             print("Environment and license files OK", versions)
@@ -256,7 +325,8 @@ def main():
         (base / SHELL).chmod(0o755)
         shutil.copyfile(source("docs/INSTALL.md"), base / "INSTALL.md")
         build = dict(
-            app="MoXu", version=VERSION, architecture="arm64", versions=versions, inputs=digests
+            app="MoXu", version=VERSION, architecture="arm64", minimum_macos="15.0",
+            edition="public", versions=versions, inputs=digests
         )
         (base / "build.json").write_text(json.dumps(build, ensure_ascii=False, indent=2), "utf-8")
         freeze(stage, work, base / "bin")

@@ -7,6 +7,7 @@ import secrets
 import shutil
 import tempfile
 import time
+from importlib.util import find_spec
 from pathlib import Path
 
 from layout import validate_pdf, validate_profile
@@ -46,7 +47,9 @@ def save(path, data):
 
 
 def specialist():
-    return all((PRIVATE / p).is_file() for p in ("blank.pdf", "fills.npz", "regions.npz"))
+    return find_spec("cv2") is not None and all(
+        (PRIVATE / p).is_file() for p in ("blank.pdf", "fills.npz", "regions.npz")
+    )
 
 
 def pdf_for(key):

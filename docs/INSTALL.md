@@ -4,7 +4,9 @@
 
 ### Mac 离线版
 
-适用于 Apple 芯片的 Mac，建议 macOS 14 或更新版本。完整解压 ZIP，保持 `bin` 文件夹与 `启动墨序.command` 在同一目录，双击该启动文件。无需另装 Python，无需联网。首次解包可能需要几秒钟。
+需要 Apple 芯片的 Mac 和 macOS 15 或更新版本。完整解压 ZIP，保持 `bin` 文件夹与 `启动墨序.command` 在同一目录，双击该启动文件。无需另装 Python，无需联网。首次解包可能需要几秒钟。
+
+公开离线包支持示例和自建模板，未包含 OpenCV。旧版八页专用模板及其历史任务需要使用源码版和另备的私有资源打开。
 
 这是本地构建的命令行程序，未做 Apple 公证。如系统提示无法验证来源，请先核对文件来源和校验值，不要关闭系统安全保护。若解压工具丢失了执行权限，请用 macOS 自带的归档实用工具重新解压。
 
@@ -30,7 +32,9 @@
 
 ## English
 
-**Offline Mac build.** For Apple Silicon, macOS 14 or later recommended. Extract the entire ZIP with Archive Utility. Double-click `启动墨序.command` next to the `bin` folder. No Python installation or internet connection is required. This local build is not notarized. Verify its origin before use and keep system protections enabled.
+**Offline Mac build.** Requires Apple Silicon and macOS 15 or later. Extract the entire ZIP with Archive Utility. Double-click `启动墨序.command` next to the `bin` folder. No Python installation or internet connection is required. This local build is not notarized. Verify its origin before use and keep system protections enabled.
+
+The public offline build supports the demo and custom layouts. It omits OpenCV. To access legacy eight-page templates and their jobs, use the source distribution with your own private assets.
 
 **Source package.** Install 64-bit Python 3.12 with venv. On Windows enable the Python launcher or add Python to PATH. Extract to a writable folder and use the launcher in the table above. First setup and dependency updates require internet access. The installer uses only the project's `.venv`. Once setup is complete the app works offline.
 

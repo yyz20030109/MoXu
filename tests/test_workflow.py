@@ -10,6 +10,7 @@ import time
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image, ImageDraw, ImageOps
 from pypdf import PdfReader
@@ -69,6 +70,25 @@ class WorkflowTests(unittest.TestCase):
                 pdf = PdfReader(io.BytesIO(archive.read(f"{sid}.pdf")), strict=True)
                 self.assertEqual(len(pdf.pages), jobs.load(key)["pages"])
                 self.assertIn(sid, "".join(pdf.pages[0].extract_text().split()))
+
+    @isolated
+    def test_public_build_preserves_unavailable_legacy_jobs(self):
+        profiles.PRIVATE.mkdir()
+        for name in ("blank.pdf", "fills.npz", "regions.npz"):
+            (profiles.PRIVATE / name).touch()
+        key = profiles.uid()
+        jobs.jdir(key).mkdir()
+        entry = {"id": key, "template": "precision", "phase": "running"}
+        jobs.put(entry)
+        with patch.object(profiles, "find_spec", return_value=None):
+            jobs.restore()
+            self.assertEqual(jobs.load(key), entry)
+            self.assertEqual(jobs.history(), [])
+            self.assertEqual([p["id"] for p in profiles.library()], ["base"])
+        with patch.object(profiles, "find_spec", return_value=object()):
+            self.assertTrue(profiles.specialist())
+            jobs.restore()
+            self.assertEqual(jobs.load(key)["phase"], "paused")
 
     @isolated
     def test_demo_sample_review_and_export(self):

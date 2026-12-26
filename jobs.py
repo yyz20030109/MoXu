@@ -13,7 +13,7 @@ from PIL import Image, ImageOps
 
 import layout
 from intake import intake
-from profiles import ASSETS, checked, profile, read, save, uid
+from profiles import ASSETS, checked, profile, read, save, specialist, uid
 from profiles import RUNS as STORE
 from profiles import pdf_for as template
 
@@ -38,6 +38,8 @@ def put(d):
 def restore():
     for p in STORE.glob("*/job.json"):
         d = read(p)
+        if d["template"] == "precision" and not specialist():
+            continue
         if d["phase"] == "reading":
             d.update(phase="failed", message="上次导入被中断，请重新导入")
         elif d["phase"] in ("running", "stopping", "sampling"):
@@ -60,7 +62,12 @@ def summary(d):
 def history():
     with lock:
         return sorted(
-            [summary(read(p)) for p in STORE.glob("*/job.json")], key=lambda d: -d["created"]
+            [
+                summary(d)
+                for d in map(read, STORE.glob("*/job.json"))
+                if d["template"] != "precision" or specialist()
+            ],
+            key=lambda d: -d["created"],
         )
 
 
@@ -169,6 +176,7 @@ def render_card(sid, out, t, dest):
 
 
 def create(j, sid, t):
+    spec = profile(t)
     root = jdir(j)
     src = root / "scans"
     out = root / "fields" / sid
@@ -176,7 +184,6 @@ def create(j, sid, t):
     for old in out.glob("*.png"):
         old.unlink()
     args = (sid, src / f"{sid}_1.png", src / f"{sid}_2.png", out)
-    spec = profile(t)
     if t == "precision":
         from fills import fills
         from regions import regions

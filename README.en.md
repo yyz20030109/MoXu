@@ -9,7 +9,10 @@ A teacher may receive two large scans per student and need a separate, multi-pag
 
 ## Try it
 
-On Apple Silicon with the offline bundle, extract the ZIP and double-click `启动墨序.command`. To run the source, install **64-bit Python 3.12** and launch `启动墨序.command` on macOS, `启动墨序.bat` on Windows, or `sh ./启动墨序.sh` on Linux. The first source launch installs the pinned dependencies into a project-local virtual environment.
+Choose a download on the [v0.2.0 Beta release page](https://github.com/yyz20030109/MoXu/releases/tag/v0.2.0).
+
+- **Apple Silicon, macOS 15 or later** — Extract `MoXu-0.2.0-macOS-arm64.zip` and double-click `启动墨序.command`. This offline build is not notarized. See the [installation guide](docs/INSTALL.md).
+- **Source** — Extract `MoXu-0.2.0-source.zip`, install **64-bit Python 3.12** and launch `启动墨序.command` on macOS, `启动墨序.bat` on Windows, or `sh ./启动墨序.sh` on Linux. The first source launch installs the pinned dependencies into a project-local virtual environment.
 
 Keep the terminal open. The [local workspace](http://127.0.0.1:8797/) currently uses a Chinese interface. Select **用示例试卷体验** to load six synthetic images. Confirm the sample with **确认样卷，生成全部 3 份**. Filter by **优先复核** to find a blank fifth response and an eighth response near a crop boundary. Use **逐题复核** to compare original and output. **打包下载** exports the completed cards as a ZIP. Press Ctrl+C in the terminal to stop the service.
 
