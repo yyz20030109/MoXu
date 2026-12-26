@@ -1,0 +1,7 @@
+# Keep binary assets byte-identical when Git converts line endings on Windows.
+*.pdf binary
+*.zip binary
+*.png binary
+*.gif binary
+*.command text eol=lf
+*.sh text eol=lf
