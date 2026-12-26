@@ -1,0 +1,30 @@
+墨序 MoXu 0.2.0 Beta   |   Windows x64 免安装版
+
+第一次使用
+1. 在 Windows 10 或 11（x64）上，右键压缩包，选择“全部解压”。
+2. 打开解压后的文件夹，双击 MoXu.exe。保留旁边的 _internal 文件夹。
+3. 请保持控制台窗口开启。工作台会在默认浏览器打开。
+   如果浏览器没有自动打开，请访问 http://127.0.0.1:8797/
+4. 点击“用示例试卷体验”，检查样卷后选择“确认样卷，生成全部 3 份”。
+   在“优先复核”中可以看到空题与笔迹贴边的示例。
+5. 下载完成后回到控制台窗口，按 Ctrl+C 停止程序。
+
+使用自己的试卷
+在“模板工坊”上传空白 PDF，用两面扫描件标记作答位置并保存配置。
+例如一个学生的两张图片可命名为 00000001_1.png 和 00000001_2.png。
+可以导入 PNG、JPG 或 ZIP。RAR 如无法读取，请先解压再导入图片。
+请使用方向一致的扫描件，导出后人工核对。
+
+本机数据
+无需安装 Python、登录账户或联网。任务和自建模板默认保存在 %USERPROFILE%\.moxu
+建议使用本机 NTFS 磁盘。通过工作台的任务记录管理数据。移除程序不会删除任务。
+软件未签名。请核对下载来源与 SHA-256，保留系统安全保护。
+切勿将真实试卷或学生资料上传到公开反馈区。
+
+Windows 10/11 x64
+Extract the entire ZIP, keep _internal next to MoXu.exe and double-click MoXu.exe.
+No Python installation or network connection is required. The interface is in Chinese.
+Keep the console open while using the app. Press Ctrl+C to stop it.
+This beta is unsigned. Download only from the official project and verify the checksum.
+
+https://github.com/yyz20030109/MoXu

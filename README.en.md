@@ -11,6 +11,7 @@ A teacher may receive two large scans per student and need a separate, multi-pag
 
 Choose a download on the [v0.2.0 Beta release page](https://github.com/yyz20030109/MoXu/releases/tag/v0.2.0).
 
+- **Windows 10/11 x64** — [Download the portable ZIP](https://github.com/yyz20030109/MoXu/releases/download/v0.2.0/MoXu-0.2.0-Windows-x64.zip) and use **Extract All**. Double-click `MoXu.exe` and keep `_internal` beside it. No separate Python installation is needed. The program is unsigned.
 - **Apple Silicon, macOS 15 or later** — Extract `MoXu-0.2.0-macOS-arm64.zip` and double-click `启动墨序.command`. This offline build is not notarized. See the [installation guide](docs/INSTALL.md).
 - **Source** — Extract `MoXu-0.2.0-source.zip`, install **64-bit Python 3.12** and launch `启动墨序.command` on macOS, `启动墨序.bat` on Windows, or `sh ./启动墨序.sh` on Linux. The first source launch installs the pinned dependencies into a project-local virtual environment.
 

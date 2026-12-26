@@ -1,0 +1,109 @@
+name: Windows portable
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/windows.yml
+      - tools/windows/**
+      - tools/build_windows.py
+      - tools/smoke_windows.py
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Attach the verified Windows package to v0.2.0 if absent
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Match the original v0.2.0 runtime
+        shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse 'v0.2.0^{commit}')" = 4879430d041f11ee7986f949cc8472bb15ae3f4a
+          git diff --exit-code v0.2.0 HEAD -- assets web intake.py jobs.py layout.py profiles.py server.py tools/launch.py
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Install verified wheels in a clean virtual environment
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip --isolated install --require-hashes --only-binary=:all: -r tools/windows/requirements.txt
+          .\.venv\Scripts\python.exe -m pip check
+      - name: Run synthetic tests
+        run: .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+      - name: Build, unpack into a Chinese path and test MoXu.exe without Python on PATH
+        run: .\.venv\Scripts\python.exe -B tools/build_windows.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MoXu-Windows-x64
+          path: |
+            dist/MoXu-0.2.0-Windows-x64.zip
+            dist/MoXu-0.2.0-Windows-x64.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: >-
+      github.repository == 'yyz20030109/MoXu' && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
+       (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-windows]')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: MoXu-Windows-x64
+      - name: Check the exact ZIP and preserve existing release assets
+        run: |
+          set -eu
+          grep -Ex '[0-9a-f]{64}  MoXu-0\.2\.0-Windows-x64\.zip' MoXu-0.2.0-Windows-x64.sha256
+          sha256sum --check --strict MoXu-0.2.0-Windows-x64.sha256
+      - name: Add the Windows ZIP and its own checksum without overwriting any files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          gh release view v0.2.0 --json body,assets,isDraft,isPrerelease > before.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          release = json.loads(Path("before.json").read_text())
+          assets = {a["name"] for a in release["assets"]}
+          original = {"MoXu-0.2.0-macOS-arm64.zip", "MoXu-0.2.0-source.zip", "SHA256SUMS.txt"}
+          if release["isDraft"] or not release["isPrerelease"] or not original <= assets:
+              raise SystemExit("Check the existing v0.2.0 release.")
+          if any("Windows-x64" in name for name in assets):
+              raise SystemExit("A Windows asset already exists. Leaving it untouched.")
+          body = release["body"].replace("\r\n", "\n")
+          marker = "| Apple 芯片 Mac"
+          if body.count(marker) != 1:
+              raise SystemExit("Review the existing download table before editing it.")
+          row = "| Windows 10 / 11（x64） | [MoXu-0.2.0-Windows-x64.zip](https://github.com/yyz20030109/MoXu/releases/download/v0.2.0/MoXu-0.2.0-Windows-x64.zip)，全部解压后双击 `MoXu.exe`。请保留 `_internal` 文件夹，无需安装 Python。此程序未签名。 |"
+          body = body.replace(marker, row + "\n" + marker, 1)
+          body = body.replace("SHA-256 checksums for both packages", "SHA-256 checksums for the Mac and source packages")
+          body += "\n\n**Windows 10/11 x64** — Extract the entire Windows ZIP and run `MoXu.exe`. Keep `_internal` alongside it. No Python installation is required. The executable is unsigned. Use the separate `MoXu-0.2.0-Windows-x64.sha256` to verify the download."
+          Path("notes.md").write_text(body + "\n", encoding="utf-8")
+          PY
+          gh release upload v0.2.0 MoXu-0.2.0-Windows-x64.zip MoXu-0.2.0-Windows-x64.sha256
+          gh release edit v0.2.0 --notes-file notes.md

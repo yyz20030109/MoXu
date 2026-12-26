@@ -2,6 +2,14 @@
 
 ## 中文
 
+### Windows 免安装版
+
+适用于 Windows 10 / 11 的 x64 电脑。下载 [MoXu-0.2.0-Windows-x64.zip](https://github.com/yyz20030109/MoXu/releases/download/v0.2.0/MoXu-0.2.0-Windows-x64.zip)，右键选择「全部解压」，再双击解压目录内的 `MoXu.exe`。请保留同目录下的 `_internal` 文件夹，不要直接在压缩包中打开程序。无需安装 Python，也无需联网安装依赖。
+
+启动后请保持控制台打开。浏览器没有自动打开时，访问 [本机工作台](http://127.0.0.1:8797/)。按 Ctrl+C 退出。建议使用本机 NTFS 磁盘。使用 ZIP、PNG 或 JPG 导入，RAR 如无法识别请先解压。
+
+程序未签名。请从项目发布页下载，用 PowerShell 的 `Get-FileHash .\MoXu-0.2.0-Windows-x64.zip -Algorithm SHA256` 与同名的 `.sha256` 文件比对。请保留系统安全保护。
+
 ### Mac 离线版
 
 需要 Apple 芯片的 Mac 和 macOS 15 或更新版本。完整解压 ZIP，保持 `bin` 文件夹与 `启动墨序.command` 在同一目录，双击该启动文件。无需另装 Python，无需联网。首次解包可能需要几秒钟。
@@ -32,6 +40,8 @@
 
 ## English
 
+**Windows portable build.** On Windows 10/11 x64, extract the entire Windows ZIP and double-click `MoXu.exe`. Keep the `_internal` directory alongside it. No Python installation or internet connection is required. This build is unsigned. Verify the SHA-256 checksum from the release page.
+
 **Offline Mac build.** Requires Apple Silicon and macOS 15 or later. Extract the entire ZIP with Archive Utility. Double-click `启动墨序.command` next to the `bin` folder. No Python installation or internet connection is required. This local build is not notarized. Verify its origin before use and keep system protections enabled.
 
 The public offline build supports the demo and custom layouts. It omits OpenCV. To access legacy eight-page templates and their jobs, use the source distribution with your own private assets.
@@ -42,7 +52,19 @@ The public offline build supports the demo and custom layouts. It omits OpenCV. 
 
 **Options.** Use `--offline` to disallow installation, `--no-open` to skip the browser or `--check` to verify dependencies without launching the server.
 
-### Local release build for maintainers
+### Building the Windows ZIP
+
+On x64 Windows with Python 3.12, start with a clean working copy. Run these commands in PowerShell at the repository root.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --require-hashes --only-binary=:all: -r tools/windows/requirements.txt
+.\.venv\Scripts\python.exe -B tools/build_windows.py
+```
+
+The builder places the ZIP and checksum in `dist` after running the extracted executable in a temporary directory. It checks both demo and custom-template exports. The Windows workflow also builds on demand. Publishing requires an explicit request on the main branch and cannot replace existing release files.
+
+### Local Mac release build for maintainers
 
 From the source root on an Apple Silicon Mac, use an independent CPython 3.12 and a disposable directory outside the project. These commands create a local ZIP only.
 

@@ -16,6 +16,7 @@
 
 从 [v0.2.0 Beta 下载页](https://github.com/yyz20030109/MoXu/releases/tag/v0.2.0) 选择适合自己的版本。
 
+- **Windows 10 / 11（x64）**　[下载 Windows 免安装版](https://github.com/yyz20030109/MoXu/releases/download/v0.2.0/MoXu-0.2.0-Windows-x64.zip)，右键选择「全部解压」，双击文件夹里的 `MoXu.exe`。请保留同目录下的 `_internal` 文件夹。无需安装 Python，程序未经数字签名。
 - **Apple 芯片 Mac，macOS 15 及以上**　下载 `MoXu-0.2.0-macOS-arm64.zip`，解压后双击 `启动墨序.command`。该离线包尚未通过 Apple 公证，详见[安装说明](docs/INSTALL.md)。
 - **使用源码**　下载 `MoXu-0.2.0-source.zip` 并完整解压。先安装 **64 位 Python 3.12**，首次启动需要网络安装项目依赖。
 
